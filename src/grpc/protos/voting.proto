@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package voting;
+
+service VotingService {
+  rpc RegisterVote (VoteRequest) returns (VoteResponse);
+}
+
+message VoteRequest {
+  string option_id = 1;
+}
+
+message VoteResponse {
+  string message = 1;
+}
