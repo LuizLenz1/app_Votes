@@ -1,4 +1,4 @@
-# CapitolVote - Sistema de Eleicao em Tempo Real
+# iVote - Sistema de Eleicao em Tempo Real
 
 Projeto universitario de Sistemas Distribuidos usando Node.js, Express, HTML, CSS e JavaScript puro.
 
