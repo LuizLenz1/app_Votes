@@ -30,8 +30,15 @@ const messagesRoutes = require('./src/routes/messages.routes')(io);
 
 app.use('/api/votes', votesRoutes);
 app.use('/api/messages', messagesRoutes);
+app.use('/mensagens', messagesRoutes);
+
+const { startVotingGrpcServer } = require('./src/grpc/votingGrpcServer');
 
 server.listen(PORT, () => {
   console.log(`Servidor iniciado em http://localhost:${PORT}`);
   console.log('Aguardando conexões via HTTP e WebSockets...');
+  
+  // Iniciar servidor gRPC para auditoria
+  startVotingGrpcServer();
 });
+

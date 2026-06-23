@@ -3,6 +3,7 @@
 const queue = require('./voteQueue');
 const votingService = require('../services/voting.service');
 const messagesService = require('../services/messages.service');
+const auditClient = require('../grpc/auditGrpcClient');
 
 let isProcessing = false;
 
@@ -27,9 +28,18 @@ async function processNext(io) {
   // simula um delay de processamento
   await new Promise((resolve) => setTimeout(resolve, 1200));
 
-  const selectedOption = votingService.registerVote(job.optionId);
+  const selectedOption = await votingService.registerVote(job.optionId);
 
   if (selectedOption) {
+    // Audita o voto via gRPC
+    auditClient.RegisterVote({ option_id: job.optionId }, (error, response) => {
+      if (error) {
+        console.error(`[Worker - gRPC Client] Erro na auditoria gRPC: ${error.message}`);
+      } else {
+        console.log(`[Worker - gRPC Client] Sucesso na auditoria gRPC: ${response.message}`);
+      }
+    });
+
     const logText = `Voto processado da fila para: ${selectedOption.label}`;
     const newLog = messagesService.createLog('Worker Assíncrono', logText, 'VOTE');
 
@@ -41,3 +51,4 @@ async function processNext(io) {
 }
 
 module.exports = { startProcessing };
+

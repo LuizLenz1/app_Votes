@@ -8,6 +8,8 @@ const feedbackText     = document.querySelector('#feedback-text');
 const totalVotesEl     = document.querySelector('#total-votes');
 const activityFeed     = document.querySelector('#audit-log-stream');
 const connectionStatus = document.querySelector('#connection-status');
+const queueStatusEl    = document.querySelector('#queue-status-pill');
+const queueStatusText  = document.querySelector('#queue-status-text');
 
 // dados de fallback caso o servidor não responda
 const fallbackOptions = [
@@ -51,6 +53,15 @@ socket.on('vote_update', (poll) => {
 
 socket.on('new_message', (log) => {
   appendActivity(log);
+});
+
+socket.on('queue_status', (status) => {
+  if (status && (status.size > 0 || status.processing)) {
+    queueStatusEl.style.display = 'flex';
+    queueStatusText.textContent = `Fila: ${status.size} voto${status.size !== 1 ? 's' : ''}`;
+  } else {
+    queueStatusEl.style.display = 'none';
+  }
 });
 
 function setConnectionStatus(state, label) {

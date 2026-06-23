@@ -21,12 +21,17 @@ module.exports = function(io) {
     }
 
     voteQueue.enqueue({ optionId });
+    
+    // Notifica o tamanho da fila imediatamente via socket para melhor responsividade visual
+    io.emit('queue_status', { size: voteQueue.size(), processing: true });
+    
     voteWorker.startProcessing(io);
 
     console.log(`Voto enfileirado para: ${validOption.label} — fila: ${voteQueue.size()}`);
 
-    return res.status(202).json({ message: 'Voto recebido. Aguarde a confirmação.' });
+    return res.status(202).json({ status: 'queued', message: 'Voto recebido. Aguarde a confirmação.' });
   });
 
   return router;
 };
+

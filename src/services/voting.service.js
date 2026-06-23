@@ -1,3 +1,6 @@
+const Mutex = require('../concurrency/mutex');
+const mutex = new Mutex();
+
 const poll = {
     question: 'Quem deve vencer a eleicao presidencial dos EUA?',
   options: [
@@ -29,18 +32,27 @@ function getPoll() {
   return poll;
 }
 
-function registerVote(optionId) {
-  const selectedOption = poll.options.find((option) => option.id === optionId);
+async function registerVote(optionId) {
+  await mutex.acquire();
+  try {
+    const selectedOption = poll.options.find((option) => option.id === optionId);
 
-  if (!selectedOption) {
-    return null;
+    if (!selectedOption) {
+      return null;
+    }
+
+    // Simular latência na região crítica para demonstrar concorrência/exclusão mútua
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    selectedOption.votes += 1;
+    return selectedOption;
+  } finally {
+    mutex.release();
   }
-
-  selectedOption.votes += 1;
-  return selectedOption;
 }
 
 module.exports = {
   getPoll,
   registerVote,
 };
+
